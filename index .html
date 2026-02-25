@@ -1,0 +1,203 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ar" dir="rtl" id="htmlTag">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Pro | Buraq Jalal</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f0f2f5; --card: #ffffff; --text: #1d1d1f; --accent: #0071e3;
+            --side-bg: rgba(255, 255, 255, 0.85);
+        }
+        .dark-mode {
+            --bg: #000000; --card: #1c1c1e; --text: #ffffff; --accent: #0a84ff;
+            --side-bg: rgba(28, 28, 30, 0.85);
+        }
+        .orange-mode { --bg: #fff5eb; --card: #fff; --text: #431407; --accent: #f97316; --side-bg: rgba(255, 245, 235, 0.85); }
+        .blue-mode { --bg: #f0f7ff; --card: #fff; --text: #1e3a8a; --accent: #0071e3; --side-bg: rgba(240, 247, 255, 0.85); }
+
+        body {
+            font-family: 'Tajawal', sans-serif; background-color: var(--bg); color: var(--text);
+            margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; transition: 0.4s;
+        }
+
+        .settings-btn {
+            position: fixed; top: 25px; right: 25px; background: var(--card);
+            width: 50px; height: 50px; border-radius: 15px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; z-index: 1000; box-shadow: 0 8px 20px rgba(0,0,0,0.1); border: 1px solid rgba(255,255,255,0.1);
+            transition: 0.3s;
+        }
+        .settings-btn:hover { transform: scale(1.1); background: var(--accent); color: white; }
+
+        .sidebar {
+            position: fixed; top: 15px; bottom: 15px; right: -350px; width: 320px;
+            background: var(--side-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-radius: 30px; border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: -10px 0 40px rgba(0,0,0,0.15); padding: 30px; transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 999; display: flex; flex-direction: column; overflow-y: auto;
+        }
+        .sidebar.active { right: 15px; }
+
+        .sidebar h2 { font-size: 22px; margin-bottom: 25px; border-bottom: 1px solid rgba(128,128,128,0.2); padding-bottom: 10px; }
+
+        .option-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
+        .choice-btn {
+            padding: 12px; border-radius: 12px; border: 1px solid rgba(128,128,128,0.2);
+            background: rgba(255,255,255,0.1); color: var(--text); cursor: pointer;
+            font-size: 13px; font-weight: bold; transition: 0.2s; text-align: center;
+        }
+        .choice-btn.selected { background: var(--accent); color: white; border-color: var(--accent); }
+
+        .color-dot { width: 25px; height: 25px; border-radius: 50%; border: 2px solid white; cursor: pointer; transition: 0.2s; }
+        .color-dot:hover { transform: scale(1.2); }
+
+        .main-card {
+            width: 90%; max-width: 500px; background: var(--card); padding: 40px;
+            border-radius: 35px; box-shadow: 0 30px 60px rgba(0,0,0,0.08); text-align: center; position: relative;
+        }
+
+        /* حقوق المبرمج بُراق جلال */
+        .dev-credits {
+            margin-top: 20px; font-size: 13px; opacity: 0.7; font-weight: bold; color: var(--text);
+            letter-spacing: 0.5px;
+        }
+
+        .type-tabs { display: flex; background: var(--bg); padding: 5px; border-radius: 18px; margin-bottom: 30px; gap: 5px; }
+        .tab { flex: 1; padding: 12px; border-radius: 14px; cursor: pointer; font-size: 14px; font-weight: bold; transition: 0.2s; color: #888; }
+        .tab.active { background: var(--card); color: var(--accent); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+        input {
+            width: 100%; padding: 18px; border-radius: 18px; border: 2px solid var(--bg);
+            background: var(--bg); color: var(--text); outline: none; font-size: 16px; box-sizing: border-box;
+        }
+
+        .btn-generate {
+            width: 100%; padding: 18px; border-radius: 20px; border: none; margin-top: 25px;
+            background: var(--accent); color: white; font-size: 18px; font-weight: bold; cursor: pointer;
+            transition: 0.2s;
+        }
+
+        #qrResult { display: none; margin-top: 35px; }
+        canvas { background: white; padding: 15px; border-radius: 25px; max-width: 100%; height: auto; }
+
+        .fade-right { animation: fR 0.6s forwards; display: inline-block !important; }
+        .fade-left { animation: fL 0.6s forwards; display: inline-block !important; }
+        @keyframes fR { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes fL { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: translateX(0); } }
+
+        .btn-dl {
+            background: #34c759; color: white; border: none; padding: 15px 30px;
+            border-radius: 15px; font-weight: bold; margin-top: 20px; cursor: pointer; width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="settings-btn" onclick="toggleSidebar()">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"></path><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"></path></svg>
+    </div>
+
+    <div class="sidebar" id="sidebar">
+        <h2 id="txtSide">التخصيص ✨</h2>
+        <label>اللغة / Language</label>
+        <div class="option-grid">
+            <div class="choice-btn selected" id="langAr" onclick="changeLang('ar')">العربية</div>
+            <div class="choice-btn" id="langEn" onclick="changeLang('en')">English</div>
+        </div>
+        <label id="txtMode">السمة / Theme</label>
+        <div class="option-grid">
+            <div class="choice-btn selected" id="mLight" onclick="setMode('light')">نهار</div>
+            <div class="choice-btn" id="mDark" onclick="setMode('dark')">ليل</div>
+            <div class="choice-btn" id="mOrange" onclick="setMode('orange')">برتقالي</div>
+            <div class="choice-btn" id="mBlue" onclick="setMode('blue')">أزرق</div>
+        </div>
+        <label id="txtColor">لون الكود</label>
+        <div style="display: flex; gap: 12px; margin-bottom: 30px;">
+            <div class="color-dot" style="background: #000" onclick="setQRColor('#000000')"></div>
+            <div class="color-dot" style="background: #0071e3" onclick="setQRColor('#0071e3')"></div>
+            <div class="color-dot" style="background: #34c759" onclick="setQRColor('#34c759')"></div>
+            <div class="color-dot" style="background: #ff3b30" onclick="setQRColor('#ff3b30')"></div>
+        </div>
+        <button class="btn-generate" onclick="toggleSidebar()" style="background:#555; margin-top: auto;">حفظ وإغلاق</button>
+    </div>
+
+    <div class="main-card">
+        <h1 id="txtMainTitle" style="margin-top:0; font-size: 28px;">QR Generator</h1>
+        <div class="type-tabs">
+            <div class="tab active" id="tabUrl" onclick="switchTab('url')">رابط</div>
+            <div class="tab" id="tabText" onclick="switchTab('text')">نص</div>
+            <div class="tab" id="tabPhone" onclick="switchTab('phone')">هاتف</div>
+        </div>
+        <input type="text" id="mainInput" placeholder="أدخل الرابط هنا...">
+        <button class="btn-generate" onclick="generate()" id="txtBtn">توليد الرمز</button>
+
+        <div id="qrResult">
+            <canvas id="qrCanvas"></canvas>
+            <button class="btn-dl" id="btnDl" onclick="download()">تحميل الصورة PNG</button>
+        </div>
+
+        <div class="dev-credits" id="credits">
+            المبرمج بُراق جلال | Developed by Buraq Jalal
+        </div>
+    </div>
+
+<script>
+    let state = { lang: 'ar', mode: 'light', color: '#000000', type: 'url' };
+
+    function toggleSidebar() { document.getElementById("sidebar").classList.toggle("active"); }
+
+    function setMode(m) {
+        state.mode = m; document.body.className = m + '-mode';
+        document.querySelectorAll('[id^="m"]').forEach(b => b.classList.remove('selected'));
+        document.getElementById('m' + m.charAt(0).toUpperCase() + m.slice(1)).classList.add('selected');
+    }
+
+    function changeLang(l) {
+        state.lang = l; const isAr = l === 'ar';
+        document.getElementById("htmlTag").dir = isAr ? "rtl" : "ltr";
+        document.getElementById("langAr").classList.toggle('selected', isAr);
+        document.getElementById("langEn").classList.toggle('selected', !isAr);
+        document.getElementById("txtSide").innerText = isAr ? "التخصيص ✨" : "Customization ✨";
+        document.getElementById("txtMainTitle").innerText = isAr ? "مولد الرموز" : "QR Generator";
+        document.getElementById("txtBtn").innerText = isAr ? "توليد الرمز" : "Generate QR";
+        document.getElementById("btnDl").innerText = isAr ? "تحميل الصورة PNG" : "Download PNG";
+        document.getElementById("tabUrl").innerText = isAr ? "رابط" : "Link";
+        document.getElementById("tabText").innerText = isAr ? "نص" : "Text";
+        document.getElementById("tabPhone").innerText = isAr ? "هاتف" : "Phone";
+    }
+
+    function setQRColor(c) { state.color = c; }
+
+    function switchTab(t) {
+        state.type = t;
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.add('active');
+        const p = state.lang === 'ar' ? "أدخل البيانات..." : "Enter data...";
+        document.getElementById("mainInput").placeholder = p;
+    }
+
+    function generate() {
+        const val = document.getElementById("mainInput").value;
+        if(!val) return;
+        let data = (state.type === 'phone') ? "tel:" + val : val;
+        
+        new QRious({
+            element: document.getElementById('qrCanvas'),
+            value: data, size: 280, foreground: state.color, level: 'H'
+        });
+
+        const res = document.getElementById("qrResult");
+        res.className = state.lang === 'ar' ? 'fade-right' : 'fade-left';
+    }
+
+    function download() {
+        const link = document.createElement("a");
+        link.href = document.getElementById("qrCanvas").toDataURL();
+        link.download = "Buraq_Jalal_QR.png";
+        link.click();
+    }
+</script>
+</body>
+</html>
